@@ -1,39 +1,43 @@
-<!-- 
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# Knowix Bot
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages). 
+Telegram bot that turns a file of test questions into a quiz you can take right in the chat.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages). 
--->
+Teachers and students usually keep tests in Word files, numbered however they like: "1)", "1.", answers marked with `*` or `+`, extra blank lines everywhere. You send that file to the bot, it works out the questions and correct answers, and then asks them one by one as Telegram quiz polls with a score at the end.
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+## What it does
 
-## Features
+- Reads `.txt` and `.docx` files
+- Cleans up messy formatting first, then parses questions with a small state machine. That turned out much more reliable than regexes on real files.
+- Runs the quiz as native Telegram quiz polls, keeps the score, shows results
+- Saves quizzes and results in Supabase. `/share` gives a quiz a code, so others can take the same quiz
+- Picks up unfinished quizzes after a restart
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+## Stack
 
-## Getting started
+Dart, [televerse](https://pub.dev/packages/televerse) for the Telegram Bot API, Supabase (Postgres), `docx_to_text`. Ships as a Docker image built with `dart compile exe`.
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+## Structure
 
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder. 
-
-```dart
-const like = 'sample';
+```
+lib/
+  bin/knowix_bot.dart     entry point, reads config from the environment
+  bot.dart                wires handlers together
+  handlers/               messages, poll answers, sharing
+  services/               file text extraction, normalizer, parser, quiz sessions, Supabase
+  models/                 quiz, question, session
 ```
 
-## Additional information
+## Running
 
-TODO: Tell users more about the package: where to find more information, how to 
-contribute to the package, how to file issues, what response they can expect 
-from the package authors, and more.
+```bash
+cp .env.example .env       # bot token from @BotFather, Supabase URL and anon key
+set -a && . ./.env && set +a
+dart run lib/bin/knowix_bot.dart
+```
+
+With Docker:
+
+```bash
+docker build -t knowix-bot .
+docker run --env-file .env knowix-bot
+```

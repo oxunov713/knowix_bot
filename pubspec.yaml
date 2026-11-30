@@ -1,5 +1,5 @@
 name: knowix_bot
-description: A starting point for Dart libraries or applications.
+description: Telegram bot that turns a Word or text file of test questions into a quiz in the chat.
 version: 1.0.0
 # repository: https://github.com/my_org/my_repo
 

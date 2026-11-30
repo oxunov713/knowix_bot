@@ -3,24 +3,21 @@ import 'dart:io';
 import '../bot.dart';
 
 void main() async {
-  // Environment variables
-  // final botToken = Platform.environment['BOT_TOKEN'];
-  // final supabaseUrl = Platform.environment['SUPABASE_URL'];
-  // final supabaseKey = Platform.environment['SUPABASE_ANON_KEY'];
-  final botToken = "8338523756:AAFt5yv6KW8uyR6bPDNuU9CPR-7w3KjJvYU";
-  final supabaseUrl ="https://kcqjxkswvzxuobrqukxa.supabase.co";
-  final supabaseKey =
+  // Everything secret comes from the environment, see .env.example
+  final botToken = Platform.environment['BOT_TOKEN'];
+  final supabaseUrl = Platform.environment['SUPABASE_URL'] ?? '';
+  final supabaseKey = Platform.environment['SUPABASE_ANON_KEY'] ?? '';
 
-
-
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjcWp4a3N3dnp4dW9icnF1a3hhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3NDA4NDQsImV4cCI6MjA4NDMxNjg0NH0.yAQvEY-aStHRhxaltaLxbmW9NA7E-U0tAyLZKbOWG7g";// Validate BOT_TOKEN (required)
+  // Validate BOT_TOKEN (required)
   if (botToken == null || botToken.isEmpty) {
     print('❌ Error: BOT_TOKEN environment variable not set');
-    print('💡 Usage: export BOT_TOKEN=your_token && dart run bin/main.dart');
+    print('💡 Usage: export BOT_TOKEN=your_token && dart run lib/bin/knowix_bot.dart');
     exit(1);
   }
-
-
+  if (supabaseUrl.isEmpty || supabaseKey.isEmpty) {
+    print('❌ Error: SUPABASE_URL and SUPABASE_ANON_KEY must be set');
+    exit(1);
+  }
 
   // Initialize bot
   final bot = QuizBot(
